@@ -1,0 +1,4 @@
+import { Menu, Radio } from 'lucide-react'
+export default function Navbar({ onMenuClick }) {
+  return <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8"><div className="flex items-center gap-3"><button className="rounded-lg border border-slate-200 p-2 text-slate-600 lg:hidden" onClick={onMenuClick} aria-label="Open navigation"><Menu size={21} /></button><p className="hidden font-semibold text-slate-800 sm:block">Smart Wildlife Monitoring System</p><p className="font-semibold text-slate-800 sm:hidden">Smart Wildlife</p></div><div className="flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800"><Radio size={14} /><span>System Online</span></div></header>
+}

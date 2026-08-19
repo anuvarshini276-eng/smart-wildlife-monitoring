@@ -1,0 +1,1 @@
+import PlaceholderPage from './PlaceholderPage'; export default function Animals() { return <PlaceholderPage title="Animal Classes" description="Review the wild and safe animal detection classes." /> }

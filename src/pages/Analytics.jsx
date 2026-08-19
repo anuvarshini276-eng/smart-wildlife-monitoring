@@ -1,0 +1,1 @@
+import PlaceholderPage from './PlaceholderPage'; export default function Analytics() { return <PlaceholderPage title="Analytics" description="Explore wildlife activity patterns and monitoring trends." /> }

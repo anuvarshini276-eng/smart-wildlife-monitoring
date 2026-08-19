@@ -1,0 +1,1 @@
+import PlaceholderPage from './PlaceholderPage'; export default function LiveMonitoring() { return <PlaceholderPage title="Live Monitoring" description="Future live camera and detection workspace." /> }
