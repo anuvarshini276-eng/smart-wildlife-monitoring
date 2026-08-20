@@ -16,9 +16,9 @@ The future data flow is: camera and YOLO detection → Python backend → REST/W
 
 ## Current Development Stage
 
-**Current Stage: Frontend Stage 1**
+**Current Stage: Frontend Stage 2**
 
-This version is a responsive React dashboard driven entirely by mock data. It includes no backend, ML model, camera, database, authentication, notifications, or hardware controls.
+This version adds an in-memory, deterministic monitoring simulation to the responsive React dashboard. The camera feed, AI detections, alerts, and phone calls are simulated. Deterrent hardware is not connected, and no real electrical control exists. There is no backend, ML model, database, authentication, or external notification service.
 
 ## Tech Stack
 
@@ -35,19 +35,27 @@ This version is a responsive React dashboard driven entirely by mock data. It in
 - Latest detection alert and recent detections table
 - Routes and placeholder pages for future features
 - Mock data separated from presentation components
+- Start/stop live-monitoring simulation with a designed camera placeholder
+- Deterministic wild, safe, human, unknown, and low-confidence scenarios
+- Centralized safety rules and shared React Context state
+- Simulated alert acknowledgement and phone-call progression/failure
+- Live Dashboard, History, and Alerts updates
 
 ## Planned Features
 
-Live camera monitoring, YOLO bounding boxes, real-time detections, human safety override, saved images, detection history, alerts, analytics, backend connectivity, and ESP32/IoT status are planned for later stages.
+Real camera monitoring, YOLO bounding boxes, backend-generated detections, saved images, analytics, backend connectivity, and ESP32/IoT status are planned for later stages.
 
 ## Project Structure
 
 ```text
 src/
 ├── components/   Reusable dashboard and layout components
+├── context/      Shared monitoring simulation state
 ├── data/         Stage 1 mock monitoring data
+├── hooks/        Shared monitoring context hook
 ├── pages/        Dashboard and routed placeholder pages
 ├── services/     Future backend API boundary
+├── utils/        Frontend-only detection safety rules
 ├── App.jsx       Application layout and routes
 ├── main.jsx      React entry point
 └── index.css     Tailwind theme and global styles
@@ -61,3 +69,9 @@ npm run dev
 ```
 
 Open the local URL printed by Vite. To verify a production build, run `npm run build`.
+
+## Using the Simulation
+
+Open **Live Monitoring**, select **Start Monitoring**, and use **Simulate Next Detection** to advance through the fixed test sequence. Qualifying detections automatically progress through the simulated call states Queued, Calling, and Completed. Use **Simulate Failed Call** while a call is pending to test failure handling, then **Retry Simulated Call** to restart the automatic sequence. **Reset Simulation** asks for confirmation, stops the session, and restores the original Stage 1 records.
+
+Simulation data is stored in memory, so refreshing the browser also restores the initial records. No real camera permission is requested and no real notification, call, deterrent, or electrical action occurs.
