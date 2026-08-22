@@ -12,6 +12,32 @@ dist
 dist-ssr
 *.local
 
+# Local Stage 3 backend artifacts
+backend/.venv/
+backend/models/*.pt
+backend/data/*.db
+backend/data/runtime/
+backend/**/__pycache__/
+.pytest_cache/
+
+# Python and local environment files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+
+# Datasets, training outputs, and exported model files
+datasets/
+training/
+runs/
+*.zip
+*.onnx
+*.engine
+*.tflite
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

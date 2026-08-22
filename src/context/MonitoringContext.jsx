@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { detectionHistory as initialHistory, todayDate } from '../data/mockData'
 import { evaluateDetection, simulationScenarios } from '../utils/detectionRules'
+import { api } from '../services/api'
 import { MonitoringContext } from './monitoringContext'
 
 const normalizeInitial = (record) => ({
@@ -19,7 +20,14 @@ const localDate = () => {
   return new Date(now.getTime() - offset).toISOString().slice(0, 10)
 }
 
+const localDateFrom = (date) => {
+  const offset = date.getTimezoneOffset() * 60_000
+  return new Date(date.getTime() - offset).toISOString().slice(0, 10)
+}
+
 export function MonitoringProvider({ children }) {
+  const [mode, setModeState] = useState('demo')
+  const [backendStatus, setBackendStatus] = useState({ state: 'unchecked', modelReady: false, modelVersion: null, message: '' })
   const [monitoringState, setMonitoringState] = useState('Idle')
   const [sessionStart, setSessionStart] = useState(null)
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
@@ -28,6 +36,54 @@ export function MonitoringProvider({ children }) {
   const [scenarioIndex, setScenarioIndex] = useState(0)
   const detectionTimer = useRef(null)
   const callTimers = useRef(new Map())
+
+  const toFrontendRecord = (detection) => {
+    const timestamp = new Date(detection.timestamp)
+    const confidence = Math.round(detection.confidence * 100)
+    const rules = evaluateDetection({ animal: detection.className, confidence })
+    const blocked = detection.alertRecommendation?.startsWith('Blocked')
+    return {
+      id: `real-${detection.id}`,
+      backendId: detection.id,
+      animal: detection.className,
+      confidence,
+      category: detection.category,
+      ...rules,
+      ...(blocked ? { deterrentRequest: 'Blocked', safetyDecision: detection.alertRecommendation } : {}),
+      callStatus: 'Not Connected',
+      date: localDateFrom(timestamp),
+      time: timestamp.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+      boundingBox: detection.boundingBox,
+      modelVersion: detection.modelVersion,
+      reviewStatus: detection.reviewStatus,
+      alertRecommendation: detection.alertRecommendation,
+      realDetection: true,
+    }
+  }
+
+  const checkBackend = async () => {
+    setBackendStatus((status) => ({ ...status, state: 'checking', message: '' }))
+    try {
+      const [health, model] = await Promise.all([api.health(), api.modelStatus()])
+      const next = { state: health.status === 'online' && model.ready ? 'online' : 'unavailable', modelReady: model.ready, modelVersion: model.modelVersion, message: model.error || '' }
+      setBackendStatus(next)
+      return next
+    } catch (error) {
+      const next = { state: 'offline', modelReady: false, modelVersion: null, message: error.message }
+      setBackendStatus(next)
+      return next
+    }
+  }
+
+  const syncBackendHistory = async () => {
+    try {
+      const response = await api.detections(100)
+      const records = response.detections.map(toFrontendRecord)
+      setHistory((current) => [...records, ...current.filter((record) => !record.realDetection)])
+    } catch {
+      // The visible backend status already communicates an unavailable service.
+    }
+  }
 
   useEffect(() => {
     if (!sessionStart || !['Monitoring', 'Alert', 'Detection Processing'].includes(monitoringState)) return undefined
@@ -38,7 +94,7 @@ export function MonitoringProvider({ children }) {
   const startMonitoring = () => { if (!sessionStart || monitoringState === 'Stopped') { setSessionStart(Date.now()); setElapsedSeconds(0) } setMonitoringState('Monitoring') }
   const stopMonitoring = () => { if (detectionTimer.current) window.clearTimeout(detectionTimer.current); detectionTimer.current = null; setMonitoringState('Stopped') }
   const simulateNextDetection = () => {
-    if (!['Monitoring', 'Alert'].includes(monitoringState)) return
+    if (mode !== 'demo' || !['Monitoring', 'Alert'].includes(monitoringState)) return
     setMonitoringState('Detection Processing')
     const scenario = simulationScenarios[scenarioIndex % simulationScenarios.length]
     setScenarioIndex((index) => index + 1)
@@ -54,6 +110,32 @@ export function MonitoringProvider({ children }) {
       }
       detectionTimer.current = null
     }, 450)
+  }
+  const setMode = async (nextMode) => {
+    stopMonitoring()
+    setCurrentDetection(null)
+    setModeState(nextMode)
+    if (nextMode === 'real') {
+      const status = await checkBackend()
+      if (status.state === 'online') await syncBackendHistory()
+    }
+  }
+  const detectImage = async (file) => {
+    if (mode !== 'real') throw new Error('Switch to Real Mode before running the model')
+    setMonitoringState('Detection Processing')
+    try {
+      const response = await api.detectImage(file)
+      const records = response.detections.map(toFrontendRecord)
+      setHistory((current) => [...records, ...current.filter((record) => !records.some((item) => item.id === record.id))])
+      setCurrentDetection(records[0] || null)
+      setMonitoringState(records.some((record) => record.alertStatus === 'Created') ? 'Alert' : 'Monitoring')
+      setBackendStatus((status) => ({ ...status, state: 'online', message: '' }))
+      return { ...response, records }
+    } catch (error) {
+      setMonitoringState('Stopped')
+      setBackendStatus((status) => ({ ...status, state: 'offline', message: error.message }))
+      throw error
+    }
   }
   const updateDetection = (id, changes) => {
     setHistory((records) => records.map((record) => record.id === id ? { ...record, ...changes } : record))
@@ -81,7 +163,7 @@ export function MonitoringProvider({ children }) {
     { label: 'Safe Animals', value: history.filter((r) => r.category === 'Safe').length, icon: 'safe', tone: 'green', to: '/history?category=safe' },
     { label: 'Alerts Today', value: alerts.filter((r) => r.date === todayDate).length, icon: 'alert', tone: 'red', to: '/alerts?period=today' },
   ], [history, alerts])
-  const systemStatus = { overall: monitoringState === 'Detection Processing' ? 'Monitoring' : monitoringState, camera: 'Simulated', aiModel: 'Simulated', protectionSystem: 'Not Connected', notificationService: 'Simulated' }
-  const value = { monitoringState, sessionStart, elapsedSeconds, history, alerts, currentDetection, dashboardStats, systemStatus, startMonitoring, stopMonitoring, simulateNextDetection, failCall, retryCall, acknowledgeAlert, resetSimulation }
+  const systemStatus = { overall: monitoringState === 'Detection Processing' ? 'Monitoring' : monitoringState, camera: mode === 'demo' ? 'Simulated' : 'Image Upload', aiModel: mode === 'demo' ? 'Simulated' : backendStatus.state === 'online' ? 'Connected' : 'Unavailable', protectionSystem: 'Not Connected', notificationService: mode === 'demo' ? 'Simulated' : 'Not Connected' }
+  const value = { mode, setMode, backendStatus, checkBackend, monitoringState, sessionStart, elapsedSeconds, history, alerts, currentDetection, dashboardStats, systemStatus, startMonitoring, stopMonitoring, simulateNextDetection, detectImage, failCall, retryCall, acknowledgeAlert, resetSimulation }
   return <MonitoringContext.Provider value={value}>{children}</MonitoringContext.Provider>
 }

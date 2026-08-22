@@ -16,9 +16,11 @@ The future data flow is: camera and YOLO detection → Python backend → REST/W
 
 ## Current Development Stage
 
-**Current Stage: Frontend Stage 2**
+**Current Stage: Stage 3 image detection**
 
-This version adds an in-memory, deterministic monitoring simulation to the responsive React dashboard. The camera feed, AI detections, alerts, and phone calls are simulated. Deterrent hardware is not connected, and no real electrical control exists. There is no backend, ML model, database, authentication, or external notification service.
+This version connects the responsive React dashboard to a local FastAPI backend and a trained seven-class YOLO11 model. Users can upload an image, view returned bounding boxes, and save real detections to SQLite. The separate deterministic Demo Mode remains available.
+
+Deterrent hardware, live electrical control, authentication, real notifications, and real phone calls are not connected. Real Mode provides alert recommendations only.
 
 ## Tech Stack
 
@@ -27,6 +29,8 @@ This version adds an in-memory, deterministic monitoring simulation to the respo
 - Tailwind CSS 4
 - React Router
 - Lucide React
+- Python 3.12, FastAPI, and SQLite
+- Ultralytics YOLO11 with local `best.pt` weights
 
 ## Current Features
 
@@ -40,10 +44,16 @@ This version adds an in-memory, deterministic monitoring simulation to the respo
 - Centralized safety rules and shared React Context state
 - Simulated alert acknowledgement and phone-call progression/failure
 - Live Dashboard, History, and Alerts updates
+- Demo Mode and Real AI Mode switch
+- Real JPG/PNG/WebP image upload and YOLO inference
+- Multiple proportional bounding-box overlays
+- Backend/model connection status and safe failure state
+- SQLite persistence for real detections
+- Low-confidence and conflicting-category safety blocking
 
 ## Planned Features
 
-Real camera monitoring, YOLO bounding boxes, backend-generated detections, saved images, analytics, backend connectivity, and ESP32/IoT status are planned for later stages.
+Recorded-video detection and a controlled camera feed are the next Stage 3 steps. Authentication and real calls are planned for Stage 4; ESP32 and hardware integration remain later work.
 
 ## Project Structure
 
@@ -54,14 +64,30 @@ src/
 ├── data/         Stage 1 mock monitoring data
 ├── hooks/        Shared monitoring context hook
 ├── pages/        Dashboard and routed placeholder pages
-├── services/     Future backend API boundary
+├── services/     FastAPI client
 ├── utils/        Frontend-only detection safety rules
 ├── App.jsx       Application layout and routes
 ├── main.jsx      React entry point
 └── index.css     Tailwind theme and global styles
+
+backend/
+├── app/          FastAPI routes, YOLO service, and SQLite access
+├── models/       Local model location (weights excluded from Git)
+├── tests/        Backend API tests
+└── requirements.txt
 ```
 
 ## Running Locally
+
+Start the backend from the project root in the first PowerShell window:
+
+```powershell
+py -3.12 -m venv backend\.venv
+backend\.venv\Scripts\python -m pip install -r backend\requirements.txt
+backend\.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --reload --port 8000
+```
+
+Then start the frontend in a second PowerShell window:
 
 ```bash
 npm install
@@ -69,6 +95,8 @@ npm run dev
 ```
 
 Open the local URL printed by Vite. To verify a production build, run `npm run build`.
+
+Open **Live Monitoring**, switch to **Real AI Mode**, choose an image, and select **Detect Animals**. The first detection may be slower while the model loads. API documentation is available at `http://127.0.0.1:8000/docs`.
 
 ## Using the Simulation
 

@@ -1,3 +1,29 @@
-// Future API functions will connect this UI to a Python backend through REST
-// and/or WebSockets. Stage 1 intentionally uses mock data only.
-export const api = {}
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
+
+async function request(path, options) {
+  const response = await fetch(`${API_BASE_URL}${path}`, options)
+  if (!response.ok) {
+    let message = `Backend request failed (${response.status})`
+    try {
+      const body = await response.json()
+      if (body.detail) message = body.detail
+    } catch {
+      // Keep the status-based message when the backend did not return JSON.
+    }
+    throw new Error(message)
+  }
+  return response.json()
+}
+
+export const api = {
+  health: () => request('/health'),
+  modelStatus: () => request('/model/status'),
+  detections: (limit = 100) => request(`/detections?limit=${limit}`),
+  detectImage: (file) => {
+    const form = new FormData()
+    form.append('file', file)
+    return request('/detect/image', { method: 'POST', body: form })
+  },
+}
+
+export { API_BASE_URL }
