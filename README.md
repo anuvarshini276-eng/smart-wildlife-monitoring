@@ -16,11 +16,11 @@ The future data flow is: camera and YOLO detection → Python backend → REST/W
 
 ## Current Development Stage
 
-**Current Stage: Stage 3 image detection**
+**Current Stage: Stage 4 software preview**
 
-This version connects the responsive React dashboard to a local FastAPI backend and a trained seven-class YOLO11 model. Users can upload an image, view returned bounding boxes, and save real detections to SQLite. The separate deterministic Demo Mode remains available.
+This version connects the responsive React dashboard to a local FastAPI backend and a trained seven-class YOLO11 model. Users can upload an image, view returned bounding boxes, and save real detections to SQLite. It also includes local operator access, SQLite emergency contacts, a bilingual Tamil/English browser voice preview, a browser warning-sound preview, and a simulated contact-call sequence. The separate deterministic Demo Mode remains available.
 
-Deterrent hardware, live electrical control, authentication, real notifications, and real phone calls are not connected. Real Mode provides alert recommendations only.
+Deterrent hardware, live electrical control, production authentication, real notifications, and real phone calls are not connected. The operator-access screen is a local demo session rather than secure authentication. Real Mode provides alert recommendations only.
 
 ## Tech Stack
 
@@ -50,10 +50,15 @@ Deterrent hardware, live electrical control, authentication, real notifications,
 - Backend/model connection status and safe failure state
 - SQLite persistence for real detections
 - Low-confidence and conflicting-category safety blocking
+- Local operator access and logout
+- SQLite-backed emergency contact management
+- Tamil and English browser voice preview
+- Browser-only local warning pattern
+- Contact call queue simulation with no external delivery
 
 ## Planned Features
 
-Recorded-video detection and a controlled camera feed are the next Stage 3 steps. Authentication and real calls are planned for Stage 4; ESP32 and hardware integration remain later work.
+Recorded-video detection and a controlled camera feed are the next AI steps. Production authentication and optional telephony-provider integration remain future work; ESP32 and hardware integration remain later work.
 
 ## Project Structure
 

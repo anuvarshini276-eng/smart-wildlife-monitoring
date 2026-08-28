@@ -5,7 +5,7 @@
 **Repository:** https://github.com/anuvarshini276-eng/smart-wildlife-monitoring  
 **Local project folder:** `C:\Users\anuva\Documents\Codex\2026-08-19\create-react-project-run-project-successfully-2\smart-wildlife-monitoring`  
 **Document updated:** August 22, 2026  
-**Current milestone:** Stage 3 — local YOLO image detection integrated with the React frontend
+**Current milestone:** Stage 4 software preview — local YOLO detection, operator access, emergency contacts, and alert-audio simulation
 
 ---
 
@@ -849,5 +849,16 @@ The project has progressed from a mock responsive dashboard to a working local A
 - Live camera/video inference: pending
 - ESP32 and physical deterrent integration: pending
 - Full deployment: pending
+
+### Stage 4 software-preview update — August 28, 2026
+
+- Added a local operator-access and logout flow. This is explicitly a demo session, not production authentication.
+- Added SQLite-backed emergency contacts with create, list, enable/pause, and delete actions.
+- Added a Tamil-then-English browser voice-message preview.
+- Added a short browser warning-sound preview.
+- Added an on-screen emergency-contact call progression simulation.
+- Added bilingual alert playback from alert cards.
+- Kept real phone calls, SMS, sirens, fences, and deterrent hardware disconnected.
+- The newly fine-tuned day/night model must still be downloaded, evaluated, and deliberately substituted for the local backend model.
 
 This Stage 3 system is suitable for continued development and demonstrations, but it is not yet a production safety or hardware-control system.

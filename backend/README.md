@@ -1,6 +1,6 @@
-# Stage 3 backend
+# Stage 4 software-preview backend
 
-This FastAPI service runs the trained YOLO11 wildlife model on uploaded JPG, PNG, or WebP images. It records returned detections in a local SQLite database and only produces safety recommendations. It does not control hardware, fences, alarms, or phone calls.
+This FastAPI service runs the trained YOLO11 wildlife model on uploaded JPG, PNG, or WebP images. It records returned detections and emergency contacts in a local SQLite database and only produces safety recommendations. Contact endpoints support the frontend simulation; the service does not control hardware, fences, alarms, or phone calls.
 
 ## Setup and run (Windows PowerShell)
 
