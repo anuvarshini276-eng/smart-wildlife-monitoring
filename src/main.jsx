@@ -4,9 +4,10 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.jsx'
 import { MonitoringProvider } from './context/MonitoringContext.jsx'
+import { AuthProvider } from './context/AuthContext.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter><MonitoringProvider><App /></MonitoringProvider></BrowserRouter>
+    <BrowserRouter><AuthProvider><MonitoringProvider><App /></MonitoringProvider></AuthProvider></BrowserRouter>
   </StrictMode>,
 )

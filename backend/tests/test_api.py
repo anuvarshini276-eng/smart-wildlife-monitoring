@@ -39,3 +39,30 @@ def test_empty_valid_image_can_be_processed(monkeypatch):
         assert response.json()["detections"] == []
         assert response.json()["imageWidth"] == 32
 
+
+def test_emergency_contact_crud():
+    payload = {
+        "name": "Test Farm Owner",
+        "role": "Owner",
+        "phone": "+91 98765 43210",
+        "language": "Tamil + English",
+        "enabled": True,
+        "priority": 1,
+    }
+    with TestClient(app) as client:
+        created = client.post("/contacts", json=payload)
+        assert created.status_code == 201
+        contact_id = created.json()["contact"]["id"]
+
+        listed = client.get("/contacts")
+        assert listed.status_code == 200
+        assert any(contact["id"] == contact_id for contact in listed.json()["contacts"])
+
+        changed = client.put(
+            f"/contacts/{contact_id}", json={**payload, "enabled": False, "priority": 2}
+        )
+        assert changed.status_code == 200
+        assert changed.json()["contact"]["enabled"] is False
+
+        deleted = client.delete(f"/contacts/{contact_id}")
+        assert deleted.status_code == 204

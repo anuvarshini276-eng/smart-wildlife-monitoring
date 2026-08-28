@@ -24,6 +24,10 @@ export const api = {
     form.append('file', file)
     return request('/detect/image', { method: 'POST', body: form })
   },
+  contacts: () => request('/contacts'),
+  createContact: (contact) => request('/contacts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(contact) }),
+  updateContact: (id, contact) => request(`/contacts/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(contact) }),
+  deleteContact: (id) => request(`/contacts/${id}`, { method: 'DELETE' }),
 }
 
 export { API_BASE_URL }

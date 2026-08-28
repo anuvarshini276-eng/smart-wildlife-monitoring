@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import MODEL_VERSION
 from .database import initialize_database
 from .routes.detections import router as detections_router
+from .routes.contacts import router as contacts_router
 from .services.detection_service import detection_service
 
 
@@ -29,14 +30,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(detections_router)
+app.include_router(contacts_router)
 
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "online", "stage": 3, "modelVersion": MODEL_VERSION}
+    return {"status": "online", "stage": 4, "modelVersion": MODEL_VERSION}
 
 
 @app.get("/model/status")
 def model_status() -> dict:
     return detection_service.status()
-

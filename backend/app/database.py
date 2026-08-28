@@ -30,6 +30,20 @@ def initialize_database() -> None:
             )
             """
         )
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS emergency_contacts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                role TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                language TEXT NOT NULL DEFAULT 'Tamil + English',
+                enabled INTEGER NOT NULL DEFAULT 1,
+                priority INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
         connection.commit()
 
 
@@ -73,3 +87,72 @@ def list_detections(limit: int = 100) -> list[dict[str, Any]]:
         for row in rows
     ]
 
+
+def list_contacts() -> list[dict[str, Any]]:
+    with closing(_connect()) as connection:
+        rows = connection.execute(
+            """
+            SELECT id, name, role, phone, language, enabled, priority
+            FROM emergency_contacts
+            ORDER BY priority ASC, id ASC
+            """
+        ).fetchall()
+    return [
+        {
+            "id": row["id"],
+            "name": row["name"],
+            "role": row["role"],
+            "phone": row["phone"],
+            "language": row["language"],
+            "enabled": bool(row["enabled"]),
+            "priority": row["priority"],
+        }
+        for row in rows
+    ]
+
+
+def create_contact(contact: dict[str, Any]) -> dict[str, Any]:
+    with closing(_connect()) as connection:
+        cursor = connection.execute(
+            """
+            INSERT INTO emergency_contacts (
+                name, role, phone, language, enabled, priority
+            ) VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                contact["name"], contact["role"], contact["phone"],
+                contact["language"], int(contact["enabled"]), contact["priority"],
+            ),
+        )
+        connection.commit()
+        contact_id = int(cursor.lastrowid)
+    return {"id": contact_id, **contact}
+
+
+def update_contact(contact_id: int, contact: dict[str, Any]) -> dict[str, Any] | None:
+    with closing(_connect()) as connection:
+        cursor = connection.execute(
+            """
+            UPDATE emergency_contacts
+            SET name = ?, role = ?, phone = ?, language = ?, enabled = ?, priority = ?
+            WHERE id = ?
+            """,
+            (
+                contact["name"], contact["role"], contact["phone"],
+                contact["language"], int(contact["enabled"]), contact["priority"],
+                contact_id,
+            ),
+        )
+        connection.commit()
+        if cursor.rowcount == 0:
+            return None
+    return {"id": contact_id, **contact}
+
+
+def delete_contact(contact_id: int) -> bool:
+    with closing(_connect()) as connection:
+        cursor = connection.execute(
+            "DELETE FROM emergency_contacts WHERE id = ?", (contact_id,)
+        )
+        connection.commit()
+        return cursor.rowcount > 0
